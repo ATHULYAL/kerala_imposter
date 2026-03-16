@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ഇംപോസ്റ്റർ - Kerala Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Tiro+Malayalam+Sans:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1a0f;
+    --bg2: #162016;
+    --bg3: #1e2e1e;
+    --card: #1a2a1a;
+    --border: #2d4a2d;
+    --gold: #e8c84a;
+    --gold2: #f5d96a;
+    --green: #4caf7a;
+    --red: #e85a4a;
+    --text: #e8e0c8;
+    --muted: #7a9a7a;
+    --accent: #3a8a5a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans Malayalam', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .lotus-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(76,175,122,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(232,200,74,0.05) 0%, transparent 60%);
+  }
+  .lotus-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='rgba(76,175,122,0.04)' stroke-width='0.5'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3Ccircle cx='30' cy='30' r='12'/%3E%3Cline x1='2' y1='30' x2='58' y2='30'/%3E%3Cline x1='30' y1='2' x2='30' y2='58'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 60px 60px;
+    opacity: 0.4;
+  }
+
+  .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px 16px 40px; }
+  .page.hidden { display: none; }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 28px; }
+  .header .kite { font-size: 36px; margin-bottom: 4px; filter: drop-shadow(0 0 12px rgba(232,200,74,0.4)); }
+  .header h1 { font-size: 28px; font-weight: 700; color: var(--gold); letter-spacing: 1px; }
+  .header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%; max-width: 420px;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 13px; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* PLAYER INPUT */
+  .player-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .player-row input {
+    flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; color: var(--text); font-family: inherit; font-size: 15px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .player-row input:focus { border-color: var(--green); }
+  .player-row .del-btn {
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    color: var(--muted); cursor: pointer; padding: 8px 10px; font-size: 16px;
+    transition: all 0.15s;
+  }
+  .player-row .del-btn:hover { border-color: var(--red); color: var(--red); }
+  .player-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 12px; margin: 4px;
+    font-size: 14px;
+  }
+  .player-chip .chip-del { cursor: pointer; color: var(--muted); font-size: 12px; }
+  .chip-del:hover { color: var(--red); }
+
+  /* SETTINGS */
+  .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .setting-label { font-size: 15px; }
+  .setting-sub { font-size: 12px; color: var(--muted); }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--text); font-size: 18px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .stepper button:hover { background: var(--accent); border-color: var(--green); }
+  .stepper span { font-size: 18px; font-weight: 600; min-width: 24px; text-align: center; color: var(--gold); }
+
+  /* CATEGORY PILLS */
+  .cat-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cat-pill {
+    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--muted); font-size: 13px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cat-pill.active { background: var(--accent); border-color: var(--green); color: var(--gold); }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%; max-width: 420px; padding: 16px; border-radius: 14px;
+    font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+    border: none; transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .btn-primary { background: var(--green); color: #0f1a0f; }
+  .btn-primary:hover { background: #5dc98a; transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--green); color: var(--green); }
+  .btn-gold { background: var(--gold); color: #1a1a00; }
+  .btn-gold:hover { background: var(--gold2); transform: translateY(-1px); }
+  .btn-sm {
+    padding: 10px 20px; border-radius: 10px; font-family: inherit;
+    font-size: 14px; cursor: pointer; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--text); transition: all 0.2s;
+  }
+  .btn-sm:hover { border-color: var(--green); color: var(--green); }
+
+  /* PLAYER TURN */
+  .player-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--green));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 700; color: #fff;
+    margin: 0 auto 16px; border: 3px solid var(--gold);
+    box-shadow: 0 0 24px rgba(76,175,122,0.3);
+  }
+  .turn-name { font-size: 22px; font-weight: 700; text-align: center; color: var(--gold); }
+  .turn-sub { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
+  .progress-bar { width: 100%; max-width: 420px; height: 4px; background: var(--bg3); border-radius: 2px; margin: 12px 0; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--green); transition: width 0.3s; }
+
+  /* REVEAL */
+  .reveal-card {
+    width: 100%; max-width: 420px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px 24px; text-align: center;
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .role-badge {
+    display: inline-block; padding: 6px 20px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; letter-spacing: 1px; margin-bottom: 20px;
+  }
+  .role-villager { background: rgba(76,175,122,0.2); color: var(--green); border: 1px solid var(--green); }
+  .role-imposter { background: rgba(232,90,74,0.2); color: var(--red); border: 1px solid var(--red); }
+  .word-display {
+    font-size: 36px; font-weight: 700; color: var(--gold); margin: 8px 0 4px;
+    font-family: 'Tiro Malayalam Sans', serif;
+    text-shadow: 0 0 20px rgba(232,200,74,0.3);
+  }
+  .word-english { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+  .clue-text {
+    font-size: 16px; color: var(--text); background: var(--bg3);
+    border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+    line-height: 1.6; font-style: italic;
+  }
+  .clue-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .category-tag {
+    display: inline-block; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 3px 10px; font-size: 12px; color: var(--muted); margin-bottom: 12px;
+  }
+  .reveal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+
+  /* SUMMARY */
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .badge-imp { background: rgba(232,90,74,0.2); color: var(--red); padding: 3px 10px; border-radius: 10px; font-size: 12px; }
+  .badge-vil { background: rgba(76,175,122,0.15); color: var(--green); padding: 3px 10px; border-radius: 10px; font-size: 12px; }
+
+  .word-reveal-box {
+    background: linear-gradient(135deg, rgba(76,175,122,0.1), rgba(232,200,74,0.08));
+    border: 1px solid var(--gold);
+    border-radius: 14px; padding: 18px; text-align: center; margin: 12px 0;
+  }
+  .word-reveal-box .big { font-size: 28px; font-weight: 700; color: var(--gold); font-family: 'Tiro Malayalam Sans', serif; }
+  .word-reveal-box .en { font-size: 14px; color: var(--muted); }
+
+  .divider { width: 100%; max-width: 420px; height: 1px; background: var(--border); margin: 8px 0; }
+  .tap-hint { font-size: 13px; color: var(--muted); text-align: center; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 0.5 } 50% { opacity: 1 } }
+
+  .lock-screen {
+    width: 100%; max-width: 420px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px 24px; text-align: center;
+    cursor: pointer;
+  }
+  .lock-icon { font-size: 48px; margin-bottom: 16px; filter: drop-shadow(0 0 8px rgba(232,200,74,0.4)); }
+  .lock-title { font-size: 18px; color: var(--gold); font-weight: 600; margin-bottom: 6px; }
+  .lock-sub { font-size: 13px; color: var(--muted); }
+
+  .add-player-btn {
+    width: 100%; max-width: 420px; padding: 12px; border-radius: 12px;
+    background: none; border: 1px dashed var(--border); color: var(--muted);
+    font-family: inherit; font-size: 15px; cursor: pointer; transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+  .add-player-btn:hover { border-color: var(--green); color: var(--green); }
+
+  .alert { padding: 12px 16px; border-radius: 10px; font-size: 14px; margin-bottom: 12px; width: 100%; max-width: 420px; }
+  .alert-error { background: rgba(232,90,74,0.1); border: 1px solid var(--red); color: var(--red); }
+  .alert-success { background: rgba(76,175,122,0.1); border: 1px solid var(--green); color: var(--green); }
+  .footer {
+    position: relative; z-index: 1;
+    text-align: center; padding: 16px 0 28px;
+    font-size: 13px; color: var(--muted);
+    font-family: 'Tiro Malayalam Sans', serif;
+  }
+  .footer span { color: var(--gold); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="lotus-bg"></div>
+
+<!-- SETUP PAGE -->
+<div class="page" id="page-setup">
+  <div class="header">
+    <div class="kite">🪁</div>
+    <h1>ഇംപോസ്റ്റർ</h1>
+    <p>Kerala Edition · Imposter Game</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">കളിക്കാർ · Players</div>
+    <div id="player-list"></div>
+    <button class="add-player-btn" onclick="addPlayerField()">+ കളിക്കാരനെ ചേർക്കുക</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚙️ ഗെയിം ക്രമീകരണം · Settings</div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">ഇംപോസ്റ്ററുകൾ</div>
+        <div class="setting-sub">Imposters per round</div>
+      </div>
+      <div class="stepper">
+        <button onclick="changeImposters(-1)">−</button>
+        <span id="imp-count">1</span>
+        <button onclick="changeImposters(1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📚 വിഷയം · Category</div>
+    <div class="cat-grid" id="cat-grid"></div>
+  </div>
+
+  <div id="setup-error"></div>
+  <button class="btn btn-gold" onclick="startGame()">🎮 ഗെയിം തുടങ്ങുക · Start Game</button>
+</div>
+
+<!-- TURN PAGE (pass phone) -->
+<div class="page hidden" id="page-turn">
+  <div class="header">
+    <div class="kite">🔒</div>
+    <h1>ഫോൺ കൈമാറുക</h1>
+    <p>Pass the phone</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="turn-progress"></div></div>
+  <div id="turn-counter" style="font-size:13px;color:var(--muted);margin-bottom:16px;text-align:center;"></div>
+
+  <div class="lock-screen" id="lock-screen" onclick="showReveal()">
+    <div class="lock-icon">🔐</div>
+    <div class="lock-title" id="lock-name"></div>
+    <div class="lock-sub">ടാപ്പ് ചെയ്ത് നോക്കുക · Tap to reveal your role</div>
+  </div>
+</div>
+
+<!-- REVEAL PAGE -->
+<div class="page hidden" id="page-reveal">
+  <div class="header" style="margin-bottom:16px;">
+    <h1 style="font-size:20px;" id="reveal-player-name"></h1>
+  </div>
+  <div class="reveal-card" id="reveal-card">
+    <div id="role-badge-wrap"></div>
+    <div id="category-tag-wrap"></div>
+    <div id="reveal-content"></div>
+  </div>
+  <div class="reveal-actions" style="width:100%;max-width:420px;">
+    <button class="btn btn-primary" id="next-btn" onclick="nextTurn()"></button>
+  </div>
+</div>
+
+<!-- GAME ACTIVE PAGE (show summary / start discussion) -->
+<div class="page hidden" id="page-active">
+  <div class="header">
+    <div class="kite">🗣️</div>
+    <h1>ചർച്ച ആരംഭിക്കുക</h1>
+    <p>Discuss & find the imposter!</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">കളിക്കാർ · Players</div>
+    <div id="active-players"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Round Info</div>
+    <div class="setting-row">
+      <span>ഇംപോസ്റ്ററുകൾ</span>
+      <span style="color:var(--red);font-weight:600;" id="info-imposters"></span>
+    </div>
+    <div class="setting-row">
+      <span>Category</span>
+      <span style="color:var(--gold);" id="info-category"></span>
+    </div>
+  </div>
+
+  <button class="btn btn-gold" onclick="showResults()" style="margin-bottom:12px;">🏁 ഉത്തരം വെളിപ്പെടുത്തുക · Reveal Answer</button>
+  <button class="btn btn-secondary" onclick="resetGame()">🔄 New Round</button>
+</div>
+
+<!-- RESULTS PAGE -->
+<div class="page hidden" id="page-results">
+  <div class="header">
+    <div class="kite">🎉</div>
+    <h1>ഉത്തരം</h1>
+    <p>The Answer</p>
+  </div>
+
+  <div class="word-reveal-box" style="width:100%;max-width:420px;">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">വാക്ക് · The Word Was</div>
+    <div class="big" id="result-word"></div>
+    <div class="en" id="result-word-en"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎭 ഇംപോസ്റ്ററുകൾ ആരായിരുന്നു?</div>
+    <div id="imposters-reveal"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👥 എല്ലാ കളിക്കാരും · All Players</div>
+    <div id="all-players-reveal"></div>
+  </div>
+
+  <button class="btn btn-gold" onclick="resetGame()" style="margin-bottom:12px;">🔄 New Round</button>
+  <button class="btn btn-secondary" onclick="fullReset()">🏠 Main Menu</button>
+</div>
+
+<div class="footer">നന്ദനയുടെയും അതുല്യയുടെയും വക 🌸</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// DICTIONARY: word → [clue1, clue2, clue3, clue4, clue5]
+// Structure: category → { malayalam_word: { en: "english", clues: [...] } }
+// ════════════════════════════════════════════════════════════
+const DICTIONARY = {
+  "Kerala Food 🍛": {
+    "പുട്ട്": { en: "Puttu", clues: ["Bamboo steam cooked breakfast", "Goes with kadala curry", "Cylindrical rice cake", "Made with coconut layers", "Morning favourite in every home"] },
+    "ഇഡ്ഡലി": { en: "Idli", clues: ["Steamed rice cake", "Served with sambar", "South Indian breakfast staple", "Fermented batter dish", "Round and white morning food"] },
+    "ദോശ": { en: "Dosa", clues: ["Thin crispy crepe", "Made of fermented batter", "Served with chutney", "Pan-cooked flat bread", "Breakfast that crunches"] },
+    "സദ്യ": { en: "Sadya", clues: ["Festival feast on banana leaf", "26 dishes in one meal", "Onam's grand dinner", "Eaten sitting on floor", "Many curries together"] },
+    "ഓണം സദ്യ": { en: "Onam Sadhya", clues: ["Harvest festival feast", "Kerala's biggest meal tradition", "Banana leaf full of dishes", "13+ curries at once", "August or September event"] },
+    "ഫിഷ് കറി": { en: "Fish Curry", clues: ["Coastal Kerala signature dish", "Red with kudampuli", "Served in clay pot", "Goes with tapioca", "Spicy tangy gravy"] },
+    "ബിരിയാണി": { en: "Biriyani", clues: ["Rice and meat layered dish", "Kozhikodan version is famous", "Malabar special", "Dum cooked aromatic rice", "Party favourite meal"] },
+    "ഇഞ്ചി": { en: "Ginger", clues: ["Root used in tea", "Pungent underground stem", "Medicine and spice both", "Dry version called chukku", "Ayurvedic kitchen staple"] },
+    "അവിൽ": { en: "Aval / Poha", clues: ["Flattened rice snack", "Eaten with milk and banana", "Vishu morning tradition", "Light and fluffy grain", "Processed paddy product"] },
+    "ഉണ്ണിയപ്പം": { en: "Unniyappam", clues: ["Temple prasad sweet", "Small round fried dumpling", "Banana and rice based", "Made in special pan", "Guruvayur favourite offering"] },
+    "പഴം പൊരി": { en: "Pazham Pori", clues: ["Banana fritter tea snack", "Batter coated ripe banana", "Kerala's roadside snack", "Sweet fried afternoon food", "Tea shop staple"] },
+    "കൊഞ്ച്": { en: "Prawn", clues: ["Backwater seafood delicacy", "Pink when cooked", "Shell peeled before eating", "Coastal special ingredient", "Small sea creature"] },
+    "കേക്ക്": { en: "Plum Cake", clues: ["Christmas Kerala special", "Rum soaked fruits inside", "Bakery tradition December", "Brown spiced holiday sweet", "Gift during festive season"] },
+    "നെയ്‌ ചോർ": { en: "Neyyar Choru", clues: ["Ghee rice dish", "Biryani's simpler cousin", "Glistening with butter", "Temple special food", "Fragrant special rice"] },
+    "ഏത്തക്ക": { en: "Nendran Banana", clues: ["Kerala's famous large banana", "Made into chips or cooked", "Raw or ripe both used", "Long green-yellow fruit", "Cooked as vegetable"] }
+  },
+  "Kerala Places 🌴": {
+    "ആലപ്പുഴ": { en: "Alleppey", clues: ["Backwaters capital city", "Houseboat destination", "Venice of the East", "Paddy field views", "Boat race venue"] },
+    "മൂന്നാർ": { en: "Munnar", clues: ["Tea garden hill station", "Rolling green mountains", "Misty morning destination", "Cardamom plantation area", "Honeymoon couple favourite"] },
+    "കോഴിക്കോട്": { en: "Kozhikode", clues: ["Calicut spice trade history", "Zamorin's city", "Malabar cuisine hub", "Vasco da Gama landed here", "Northern Kerala's capital"] },
+    "കൊച്ചി": { en: "Kochi", clues: ["Queen of the Arabian Sea", "Chinese fishing nets spot", "Fort Kochi heritage area", "Cochin port city", "Kerala's commercial capital"] },
+    "തിരുവനന്തപുരം": { en: "Thiruvananthapuram", clues: ["State capital of Kerala", "City of Ananthan", "Padmanabha temple city", "Technopark IT hub", "Southernmost capital"] },
+    "വയനാട്": { en: "Wayanad", clues: ["Misty tribal district", "Edakkal cave drawings", "Wildlife sanctuary zone", "Coffee and pepper land", "Mountain forest district"] },
+    "ത്രിശ്ശൂർ": { en: "Thrissur", clues: ["Cultural capital of Kerala", "Pooram elephant festival", "Vadakkumnathan temple city", "Known for golden elephant", "Heart of Kerala"] },
+    "കോട്ടയം": { en: "Kottayam", clues: ["Land of Letters Lakes Latex", "Rubber plantation hub", "Christian heritage city", "Meenachil river district", "Publishers and writers city"] },
+    "പദ്മനാഭസ്വാമി ക്ഷേത്രം": { en: "Padmanabhaswamy Temple", clues: ["World's richest temple", "Anantha Sayanam Lord", "Gold vaults underground", "Thiruvananthapuram landmark", "Travancore royal temple"] },
+    "ബേക്കൽ": { en: "Bekal", clues: ["Northern Kerala beach fort", "Kasaragod sea fortress", "Circular fort on ocean edge", "Bollywood shooting spot", "Unique circular structure"] },
+    "പെരിയാർ": { en: "Periyar", clues: ["Tiger reserve forest", "Thekkady wildlife area", "Elephant safari lake", "Kerala's longest river source", "Spice garden nearby"] },
+    "ആറ്റുകാൽ": { en: "Attukal", clues: ["Women's festival world record", "Goddess temple Ponkala", "Millions gather yearly", "Thiruvananthapuram festival", "Largest woman gathering"] },
+    "ഗുരുവായൂർ": { en: "Guruvayur", clues: ["Elephant capital of Kerala", "Krishna temple famous", "Fastest deity darshan", "Elephant sanctuary nearby", "South Dwarka title"] },
+    "കുമരകം": { en: "Kumarakom", clues: ["Backwater bird sanctuary", "Vembanad lake resort area", "Migratory bird paradise", "Kottayam district water town", "Luxury houseboat zone"] }
+  },
+  "Kerala Culture 🎭": {
+    "കഥകളി": { en: "Kathakali", clues: ["Colourful face paint dance", "Eyes do the storytelling", "Mahabharata stories enacted", "Heavy costume art form", "Kerala classical dance drama"] },
+    "ഓണം": { en: "Onam", clues: ["Harvest festival of Kerala", "King Mahabali returns", "Pookalam flower designs", "Boat races and feast", "August September celebration"] },
+    "വിഷു": { en: "Vishu", clues: ["Kerala New Year festival", "Kani first thing seen", "Crackers in the morning", "Golden konna flower", "April harvest festival"] },
+    "കളരിപ്പയറ്റ്": { en: "Kalaripayattu", clues: ["World's oldest martial art", "Kerala's own fighting style", "Flexible acrobatic combat", "Weapons and body both", "Ancient warrior training"] },
+    "മോഹിനിയാട്ടം": { en: "Mohiniyattam", clues: ["Feminine classical dance", "Swaying graceful movements", "White and gold costume", "Female enchantress theme", "Kerala's own dance form"] },
+    "തിരുവാതിര": { en: "Thiruvathira", clues: ["Women's group dance", "Night of Ardra star", "Circle dance form", "Shiva's day celebration", "Ladies traditional dance"] },
+    "ആനപ്പൂരം": { en: "Elephant Festival", clues: ["Decorated elephants parade", "Temple festival procession", "Thrissur Pooram main event", "Caparisoned royal elephants", "Drums and percussion show"] },
+    "വള്ളംകളി": { en: "Boat Race", clues: ["Nehru trophy race famous", "Long snake boat event", "Oarsmen row together", "Punnamada lake racing", "100 rowers one boat"] },
+    "ദീപം": { en: "Deepam", clues: ["Festival of lights tradition", "Oil lamp celebrations", "Temple tower illuminated", "Kartika month festival", "Thousands of lamps lit"] },
+    "ചെண്ട": { en: "Chenda", clues: ["Kerala's traditional drum", "Festival percussion instrument", "Cylindrical drum beaten hard", "Temple procession music", "Deafening festival beats"] },
+    "കൂടിയാട്ടം": { en: "Koodiyattam", clues: ["UNESCO heritage art", "Sanskrit drama form", "Oldest living theatre tradition", "Temple performance art", "Ancient dramatic tradition"] },
+    "തെയ്യം": { en: "Theyyam", clues: ["Northern Kerala spirit dance", "Deity possession ritual", "Tall elaborate headdress", "Malabar tribal tradition", "God walks among people"] },
+    "ഓടൻ തുള്ളൽ": { en: "Ottamthullal", clues: ["Satirical dance drama", "Kunjan Nambiar created", "Social commentary in dance", "Comic dramatic performance", "Single performer show"] }
+  },
+  "Animals & Nature 🐘": {
+    "ആന": { en: "Elephant", clues: ["Kerala's state animal", "Temple procession star", "Largest land animal", "Trunk is its hand", "Never forgets anything"] },
+    "കടുവ": { en: "Tiger", clues: ["National animal of India", "Periyar reserve home", "Striped jungle predator", "Silent stalker of prey", "Top of food chain"] },
+    "മയിൽ": { en: "Peacock", clues: ["National bird of India", "Dances in rain", "Colourful feather display", "Beautiful tail spread", "Blue green iridescent bird"] },
+    "ഞണ്ട്": { en: "Crab", clues: ["Sideways walking crustacean", "Backwater catch", "Hard shell protection", "Pincer claws fighter", "Seafood Kerala delicacy"] },
+    "ആമ": { en: "Turtle", clues: ["Carries home on back", "Beach nesting creature", "Slow but steady winner", "Ancient reptile species", "Sea version lays eggs on sand"] },
+    "കോഴി": { en: "Rooster", clues: ["Morning alarm bird", "Fights in Vishu tradition", "Red comb on head", "Cockfight Kerala tradition", "Village morning caller"] },
+    "ചേന": { en: "Yam", clues: ["Underground vegetable", "Purple or white inside", "Itchy to cut raw", "Curry and fry both", "Elephant's favourite food"] },
+    "തെങ്ങ്": { en: "Coconut Tree", clues: ["Kerala's state tree", "Every part has use", "Tall swaying palm", "Toddy and oil source", "Grows on coastline"] },
+    "കദളി": { en: "Banana Plant", clues: ["Leaf used as plate", "Every part is useful", "Onam sadya base", "Fruit stem flower all eaten", "Grows in bunches"] },
+    "കുരുമുളക്": { en: "Black Pepper", clues: ["King of spices", "Kerala's famous export", "Black berry on vine", "Columbus searched for this", "Climber plant on trees"] },
+    "ഏലക്ക": { en: "Cardamom", clues: ["Queen of spices", "Tea flavour ingredient", "Green pod with seeds", "Idukki district grown", "Sweet-spicy aroma"] },
+    "കുറുക്കൻ": { en: "Fox", clues: ["Sly clever animal", "Village chicken thief", "Bushy tail canine", "Stories about trickster", "Nocturnal hunter"] },
+    "ഒക്ടോപ്പസ്": { en: "Octopus", clues: ["Eight arms sea creature", "Ink squirting defense", "Colour changing ability", "No bones in body", "Coastal seafood item"] }
+  },
+  "Malayalam Cinema 🎬": {
+    "മോഹൻലാൽ": { en: "Mohanlal", clues: ["Complete actor of Malayalam", "Lalettan fans call him", "Drishyam lead role", "National award winner", "Kerala's biggest film star"] },
+    "മമ്മൂട്ടി": { en: "Mammootty", clues: ["Megastar of Mollywood", "Lawyer roles specialist", "Best actor multiple times", "Kasaba and Mathilukal", "Tall handsome lead actor"] },
+    "ദൃശ്യം": { en: "Drishyam", clues: ["Thriller about a family", "Television cable man hero", "Evidence hiding suspense", "Remake in many languages", "Must watch Malayalam film"] },
+    "ലൂസിഫർ": { en: "Lucifer", clues: ["Political action thriller", "Mohanlal power role", "Prithviraj directed it", "Blockbuster hit 2019", "Chief minister power story"] },
+    "ഒലം": { en: "Orum", clues: ["Music of Kerala films", "Background score magic", "Emotional song sequences", "Ilayaraja and others scored", "Soul of every movie"] },
+    "ആൻഡ്രോയ്ഡ് കഞ്ഞി": { en: "Android Kunjappan", clues: ["Robot and old man story", "Father son AI film", "Emotional comedy drama", "Technology meets tradition", "Suraj Venjaramoodu stars"] },
+    "ജോജി": { en: "Joji", clues: ["Modern Macbeth retelling", "Fahadh Faasil greed role", "Silent scheming character", "Award winning 2021 film", "Family betrayal thriller"] },
+    "ഫഹദ്": { en: "Fahadh Faasil", clues: ["Intense method actor", "Carbon and Joji films", "Versatile character roles", "Nazriya's husband actor", "Critically acclaimed performer"] },
+    "ചിത്രം": { en: "Chithram", clues: ["Classic comedy film", "Mohanlal wandering role", "80s 90s hit era", "Village life comedy", "Laugh filled nostalgic film"] }
+  },
+  "Malayalam Words 🔤": {
+    "സ്നേഹം": { en: "Love/Snneham", clues: ["Emotion that warms heart", "Between mother and child", "Unconditional affection", "Opposite of hatred", "World runs on this"] },
+    "ആകാശം": { en: "Sky/Akasham", clues: ["Blue above us all", "Clouds float here", "Birds fly through this", "Stars live up here", "Infinite blue space"] },
+    "കടൽ": { en: "Sea/Kadal", clues: ["Kerala's western border", "Salty vast water body", "Fishermen's workplace", "Waves and tides here", "Horizon visible from shore"] },
+    "മഴ": { en: "Rain/Mazha", clues: ["Kerala loves this most", "Monsoon brings it", "Drops from sky", "Farmers wait for it", "June arrival celebration"] },
+    "സൂര്യൻ": { en: "Sun/Sooryan", clues: ["Rises every morning", "Gives light and heat", "Stars nearest to us", "Farmers guide and clock", "Energy source for plants"] },
+    "ചന്ദ്രൻ": { en: "Moon/Chandran", clues: ["Night sky's lantern", "Waxes and wanes", "Tides follow it", "Lovers admire it", "Has no light of own"] },
+    "വൃക്ഷം": { en: "Tree/Vruksham", clues: ["Oxygen and shade giver", "Birds make home here", "Roots go underground", "Rings count its age", "Cut down cautiously"] },
+    "ശലഭം": { en: "Butterfly/Shalapham", clues: ["Caterpillar transforms into this", "Flower to flower dancer", "Colourful winged insect", "Monsoon season visitor", "Delicate and beautiful"] },
+    "അഗ്നി": { en: "Fire/Agni", clues: ["Destroyer and purifier", "Kitchen cooking helper", "Warmth on cold nights", "Triangle flame shape", "Burning energy force"] },
+    "നക്ഷത്രം": { en: "Star/Nakshatram", clues: ["Night sky twinkle light", "Birth star is important", "Distant burning gas ball", "Guides sailors at night", "Wishes made on falling one"] },
+    "പൂ": { en: "Flower/Poo", clues: ["Pookalam made with these", "Temple offering item", "Fragrance carrier", "Bee's nectar source", "Plant's reproduction organ"] },
+    "കല": { en: "Art/Kala", clues: ["Kathakali is this", "Expression of creativity", "Skills learned over years", "Paint dance music all", "Soul of culture"] }
+  },
+  "Sports & Games 🏏": {
+    "ക്രിക്കറ്റ്": { en: "Cricket", clues: ["Bat and ball sport", "11 players each team", "India's religion sport", "Test ODI T20 formats", "Runs and wickets game"] },
+    "ഫുട്ബോൾ": { en: "Football", clues: ["Round ball kicked game", "11 vs 11 sport", "Kerala's favourite sport", "Goal scoring game", "World Cup competition"] },
+    "ഓണം വള്ളം": { en: "Snake Boat Race", clues: ["100 oarsmen boat", "Punnamada lake race", "Onam festival sport", "Long wooden war boat", "Synchronized rowing team"] },
+    "കബഡി": { en: "Kabaddi", clues: ["Tag and breath game", "Hold breath while raiding", "Pro Kabaddi India league", "Ancient Indian contact sport", "Can't breathe while raiding"] },
+    "ഷട്ടിൽ": { en: "Badminton", clues: ["Feather shuttle sport", "Racket indoor game", "PV Sindhu famous here", "Net divides court", "Fast reaction game"] },
+    "ചൂതാട്ടം": { en: "Chuttu Aatam / Gilli Danda", clues: ["Village street game", "Stick hits small stick", "Traditional Kerala game", "Pre-cricket era sport", "Children's old game"] },
+    "കോ-കോ": { en: "Kho-Kho", clues: ["Chase and tag game", "Two teams alternating", "Sitting in a line", "School sports day event", "Fast running team sport"] }
+  }
+};
+
+// ════════════════════════════════════════════════════════════
+// GAME STATE
+// ════════════════════════════════════════════════════════════
+let state = {
+  players: [],
+  imposterCount: 1,
+  selectedCategories: [],
+  roles: [], // [{name, isImposter, clue, word}]
+  currentTurn: 0,
+  gameWord: null,
+  gameWordEn: null,
+  gameCategory: null,
+  playerFields: []
+};
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+const categories = Object.keys(DICTIONARY);
+
+function init() {
+  // Add 4 default player fields
+  for (let i = 0; i < 4; i++) addPlayerField();
+  // Render category pills
+  const grid = document.getElementById('cat-grid');
+  categories.forEach(cat => {
+    const pill = document.createElement('div');
+    pill.className = 'cat-pill active';
+    pill.textContent = cat;
+    pill.dataset.cat = cat;
+    pill.onclick = () => {
+      pill.classList.toggle('active');
+    };
+    grid.appendChild(pill);
+  });
+  state.selectedCategories = [...categories];
+}
+
+function addPlayerField() {
+  const list = document.getElementById('player-list');
+  const idx = state.playerFields.length;
+  state.playerFields.push('');
+  const row = document.createElement('div');
+  row.className = 'player-row';
+  row.id = `prow-${idx}`;
+  row.innerHTML = `
+    <input type="text" placeholder="Player ${idx + 1} name" id="pinput-${idx}" oninput="updatePlayerName(${idx}, this.value)" />
+    <button class="del-btn" onclick="removePlayerField(${idx})">✕</button>
+  `;
+  list.appendChild(row);
+}
+
+function removePlayerField(idx) {
+  const row = document.getElementById(`prow-${idx}`);
+  if (row) row.remove();
+  state.playerFields[idx] = null;
+}
+
+function updatePlayerName(idx, val) {
+  state.playerFields[idx] = val.trim();
+}
+
+function changeImposters(delta) {
+  state.imposterCount = Math.max(1, Math.min(5, state.imposterCount + delta));
+  document.getElementById('imp-count').textContent = state.imposterCount;
+}
+
+// ════════════════════════════════════════════════════════════
+// START GAME
+// ════════════════════════════════════════════════════════════
+function startGame() {
+  const errorEl = document.getElementById('setup-error');
+  errorEl.innerHTML = '';
+
+  const names = state.playerFields.filter(n => n && n.length > 0);
+  if (names.length < 3) {
+    errorEl.innerHTML = '<div class="alert alert-error">കുറഞ്ഞത് 3 കളിക്കാർ വേണം · Need at least 3 players</div>';
+    return;
+  }
+  const uniqueNames = [...new Set(names)];
+  if (uniqueNames.length !== names.length) {
+    errorEl.innerHTML = '<div class="alert alert-error">Duplicate names! Use unique names.</div>';
+    return;
+  }
+  if (state.imposterCount >= names.length) {
+    errorEl.innerHTML = '<div class="alert alert-error">Imposters cannot be more than players!</div>';
+    return;
+  }
+
+  // Get selected categories
+  const activePills = document.querySelectorAll('.cat-pill.active');
+  const selCats = Array.from(activePills).map(p => p.dataset.cat);
+  if (selCats.length === 0) {
+    errorEl.innerHTML = '<div class="alert alert-error">Select at least one category!</div>';
+    return;
+  }
+
+  state.players = uniqueNames;
+
+  // Pick random category and word
+  const cat = selCats[Math.floor(Math.random() * selCats.length)];
+  const wordKeys = Object.keys(DICTIONARY[cat]);
+  const wordKey = wordKeys[Math.floor(Math.random() * wordKeys.length)];
+  const wordData = DICTIONARY[cat][wordKey];
+  state.gameWord = wordKey;
+  state.gameWordEn = wordData.en;
+  state.gameCategory = cat;
+
+  // Assign imposters randomly
+  const shuffled = [...state.players].sort(() => Math.random() - 0.5);
+  const imposterNames = shuffled.slice(0, state.imposterCount);
+
+  state.roles = state.players.map(name => {
+    const isImposter = imposterNames.includes(name);
+    return { name, isImposter };
+  });
+
+  // Shuffle roles order for privacy
+  state.roles = state.roles.sort(() => Math.random() - 0.5);
+  state.currentTurn = 0;
+
+  showPage('page-turn');
+  showNextTurnScreen();
+}
+
+// ════════════════════════════════════════════════════════════
+// TURN FLOW
+// ════════════════════════════════════════════════════════════
+function showNextTurnScreen() {
+  const role = state.roles[state.currentTurn];
+  const total = state.roles.length;
+  const progress = ((state.currentTurn) / total) * 100;
+
+  document.getElementById('turn-progress').style.width = progress + '%';
+  document.getElementById('turn-counter').textContent = `${state.currentTurn + 1} / ${total} · ${role.name}`;
+  document.getElementById('lock-name').textContent = role.name;
+
+  showPage('page-turn');
+}
+
+function showReveal() {
+  const role = state.roles[state.currentTurn];
+  showPage('page-reveal');
+
+  document.getElementById('reveal-player-name').textContent = role.name;
+  document.getElementById('category-tag-wrap').innerHTML = `<div class="category-tag">${state.gameCategory}</div>`;
+
+  if (!role.isImposter) {
+    document.getElementById('role-badge-wrap').innerHTML = `<div class="role-badge role-villager">✓ കളിക്കാരൻ · Player</div>`;
+    document.getElementById('reveal-content').innerHTML = `
+      <div class="word-display">${state.gameWord}</div>
+      <div class="word-english">${state.gameWordEn}</div>
+      <div class="clue-label">ഇത് ഓർക്കുക, ഇംപോസ്റ്ററെ കണ്ടുപിടിക്കുക!</div>
+    `;
+  } else {
+    document.getElementById('role-badge-wrap').innerHTML = `<div class="role-badge role-imposter">⚠ ഇംപോസ്റ്റർ · Imposter</div>`;
+    document.getElementById('reveal-content').innerHTML = `
+      <div style="font-size:18px;color:var(--red);font-weight:600;margin:12px 0 8px;">നിങ്ങൾ ഇംപോസ്റ്ററാണ്!</div>
+      <div style="font-size:14px;color:var(--muted);line-height:1.6;">You don't know the word. Listen carefully to others and blend in!</div>
+    `;
+  }
+
+  const isLast = state.currentTurn >= state.roles.length - 1;
+  const nextBtn = document.getElementById('next-btn');
+  if (isLast) {
+    nextBtn.textContent = '🗣️ ചർച്ച ആരംഭിക്കുക · Start Discussion';
+  } else {
+    nextBtn.textContent = '📱 അടുത്ത ആളിന് കൊടുക്കുക · Next Player';
+  }
+}
+
+function nextTurn() {
+  state.currentTurn++;
+  if (state.currentTurn >= state.roles.length) {
+    showActiveGame();
+  } else {
+    showNextTurnScreen();
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// ACTIVE GAME
+// ════════════════════════════════════════════════════════════
+function showActiveGame() {
+  showPage('page-active');
+  document.getElementById('info-imposters').textContent = `${state.imposterCount} ഇംപോസ്റ്ററുകൾ`;
+  document.getElementById('info-category').textContent = state.gameCategory;
+
+  const ap = document.getElementById('active-players');
+  ap.innerHTML = state.roles.map(r => `
+    <div class="summary-row">
+      <span>${r.name}</span>
+      <span class="badge-vil">👤 Playing</span>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// RESULTS
+// ════════════════════════════════════════════════════════════
+function showResults() {
+  showPage('page-results');
+  document.getElementById('result-word').textContent = state.gameWord;
+  document.getElementById('result-word-en').textContent = state.gameWordEn;
+
+  const imposters = state.roles.filter(r => r.isImposter);
+  document.getElementById('imposters-reveal').innerHTML = imposters.map(r => `
+    <div class="summary-row">
+      <span style="font-weight:600;color:var(--red);">🎭 ${r.name}</span>
+      <span class="badge-imp">Imposter</span>
+    </div>
+  `).join('');
+
+  document.getElementById('all-players-reveal').innerHTML = state.roles.map(r => `
+    <div class="summary-row">
+      <span>${r.name}</span>
+      ${r.isImposter ? '<span class="badge-imp">Imposter 🎭</span>' : '<span class="badge-vil">Villager ✓</span>'}
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// RESET
+// ════════════════════════════════════════════════════════════
+function resetGame() {
+  state.currentTurn = 0;
+  state.roles = [];
+  state.gameWord = null;
+  startGame();
+}
+
+function fullReset() {
+  state = { players: [], imposterCount: 1, selectedCategories: [], roles: [], currentTurn: 0, gameWord: null, gameWordEn: null, gameCategory: null, playerFields: [] };
+  document.getElementById('player-list').innerHTML = '';
+  state.playerFields = [];
+  for (let i = 0; i < 4; i++) addPlayerField();
+  document.getElementById('imp-count').textContent = '1';
+  document.getElementById('setup-error').innerHTML = '';
+  showPage('page-setup');
+}
+
+// ════════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+// INIT
+init();
+</script>
+</body>
+</html>
